@@ -25,7 +25,10 @@ class FooterPreviewRevisionTest extends TestCase
             ['type' => 'instagram', 'href' => '@p3m_pnm'],
             ['type' => 'website', 'href' => 'pnm.ac.id'],
         ]);
-        $this->assertSame(['mailto:p3m@example.com', 'tel:0351452970', 'https://instagram.com/p3m_pnm', 'https://pnm.ac.id'], array_column($document['collections']['footer_social'], 'href'));
+        $this->assertSame(
+    ['mailto:p3m@example.com', 'tel:0351452970', 'https://instagram.com/p3m_pnm', 'https://pnm.ac.id'],
+    array_column($document['collections']->footer_social, 'href')
+);
     }
 
     public function test_dangerous_contact_links_are_rejected(): void

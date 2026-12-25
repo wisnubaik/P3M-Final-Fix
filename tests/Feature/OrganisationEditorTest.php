@@ -170,8 +170,13 @@ class OrganisationEditorTest extends TestCase
         $record['content']['tables'][0]['rowRoles'] = ['leader', 'support'];
         $record['content']['tables'][0]['supportLinks'] = [];
         $this->putJson('/api/admin/profile-tables/revision-profil-image-1', $record)->assertOk()->assertJsonCount(2, 'content.tables.0.rows');
-        $admin = Admin::factory()->create(['role' => 'ADMIN']);
-        $this->actingAs($admin)->withSession(['admin_version' => $admin->sessionVersion, 'admin_expires_at' => time() + 43200]);
+        $this->flushSession();
+
+$admin = Admin::factory()->create(['role' => 'ADMIN']);
+$this->actingAs($admin)->withSession([
+    'admin_version' => $admin->sessionVersion,
+    'admin_expires_at' => time() + 43200
+]);
         $this->getJson('/api/admin/profile-tables')->assertForbidden();
         $this->putJson('/api/admin/profile-tables/revision-profil-image-1', $record)->assertForbidden();
     }

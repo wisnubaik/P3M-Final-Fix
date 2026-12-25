@@ -28,8 +28,25 @@ class CmsController extends Controller
     public function index(Request $request, string $resource): JsonResponse
     {
         $table = CmsContent::authorize($request->user(), $resource);
+        if ($resource === 'documents') {
+            $requestedSections = [];
+            if ($request->filled('section')) {
+                $requestedSections[] = $request->string('section')->toString();
+            }
+            if ($request->filled('sections')) {
+                foreach (explode(',', $request->string('sections')->toString()) as $section) {
+                    $requestedSections[] = trim($section);
+                }
+            }
+            foreach ($requestedSections as $section) {
+                CmsContent::authorize($request->user(), $resource, $section);
+            }
+        }
         $query = DB::table($table);
         $fields = array_column(CmsContent::fields($table), 'name');
+        if ($resource === 'documents' && $request->user()->role !== 'SUPERADMIN') {
+            $query->whereNotIn('section', ['profil-media', 'home-media', 'home-links', 'home-prodi']);
+        }
         if (in_array('deletedAt', $fields, true)) {
             $request->boolean('trash') ? $query->whereNotNull('deletedAt') : $query->whereNull('deletedAt');
         }
@@ -39,7 +56,7 @@ class CmsController extends Controller
             }
         }
         if ($resource === 'documents' && $request->filled('sections')) {
-            $query->whereIn('section', explode(',', $request->string('sections')));
+            $query->whereIn('section', array_map('trim', explode(',', $request->string('sections')->toString())));
         }
         if (in_array($resource, ['hero', 'settings'], true)) {
             $row = $query->where('id', $resource)->first();

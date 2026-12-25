@@ -305,7 +305,17 @@ class ExcelWorkbook
 
             return $xml.'</worksheet>';
         };
-        $path = tempnam(sys_get_temp_dir(), 'p3m-xlsx-');
+        $tempDirectory = storage_path('framework/cache');
+
+if (! is_dir($tempDirectory) && ! mkdir($tempDirectory, 0775, true) && ! is_dir($tempDirectory)) {
+    throw new \RuntimeException('Direktori sementara Excel belum dapat dibuat.');
+}
+
+$path = tempnam($tempDirectory, 'p3m-xlsx-');
+
+if ($path === false) {
+    throw new \RuntimeException('File sementara Excel belum dapat dibuat.');
+}
         $zip = new ZipArchive;
         if ($zip->open($path, ZipArchive::OVERWRITE) !== true) {
             throw new \RuntimeException('Template belum dapat dibuat.');

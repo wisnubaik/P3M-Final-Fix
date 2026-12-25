@@ -33,7 +33,14 @@ class SecurityHeaders
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Content-Security-Policy', ($response->headers->has('Content-Security-Policy') ? $response->headers->get('Content-Security-Policy').'; ' : '').'frame-ancestors '.($embeddedPreview ? "'self'" : "'none'")."; base-uri 'self'; object-src 'none'; form-action 'self'");
         if (app()->isProduction()) {
-            $response->headers->set('Content-Security-Policy', $response->headers->get('Content-Security-Policy')."; script-src 'self' 'nonce-".Vite::cspNonce()."'");
+            // Pengecualian disengaja: respons SVG di /uploads/*.svg sudah membawa CSP ketat
+            // dari UploadController::show() (default-src 'none'; style-src 'unsafe-inline'; sandbox).
+            // Jangan tambahkan script-src ke respons SVG agar default-src 'none' tidak diperlemah
+            // dan keamanan tetap berlapis (defense in depth).
+            $isUploadedSvg = $request->is('uploads/*') && str_ends_with(strtolower($request->getPathInfo()), '.svg');
+            if (! $isUploadedSvg) {
+                $response->headers->set('Content-Security-Policy', $response->headers->get('Content-Security-Policy')."; script-src 'self' 'nonce-".Vite::cspNonce()."'");
+            }
             if ($request->isSecure()) {
                 $response->headers->set('Strict-Transport-Security', 'max-age=31536000');
             }

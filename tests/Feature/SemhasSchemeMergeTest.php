@@ -18,6 +18,8 @@ class SemhasSchemeMergeTest extends TestCase
             DB::table('AcaraPeriode')->insert($defaults['AcaraPeriode'][0]);
             $period = DB::table('AcaraPeriode')->where('id', $defaults['AcaraPeriode'][0]['id'])->first();
         }
+        DB::table('MonevSlot')->where('periodeId', $period->id)->delete();
+DB::table('AcaraSkema')->where('periodeId', $period->id)->delete();
         $scheme = $defaults['AcaraSkema'][0];
         foreach (['old-research' => 'Penelitian', 'old-pkm' => 'Pengabdian kepada Masyarakat', 'custom' => 'Skema khusus'] as $id => $name) {
             DB::table('AcaraSkema')->insert([...$scheme, 'id' => $id, 'periodeId' => $period->id, 'nama' => $name, 'published' => $id !== 'old-pkm']);

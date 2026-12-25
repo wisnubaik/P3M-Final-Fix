@@ -12,6 +12,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 use RuntimeException;
 use SQLite3;
 use Tests\TestCase;
+use Illuminate\Support\Facades\DB;
 
 class MigrationFoundationTest extends TestCase
 {
@@ -251,6 +252,29 @@ class MigrationFoundationTest extends TestCase
         $this->assertStringContainsString('no-store', $this->get('/admin/login')->headers->get('Cache-Control'));
     }
 
+    private function clearLegacyImportTargets(): void
+{
+    $driver = DB::connection()->getDriverName();
+
+    if ($driver === 'mysql') {
+        DB::statement('SET FOREIGN_KEY_CHECKS = 0');
+    } else {
+        DB::statement('PRAGMA foreign_keys = OFF');
+    }
+
+    try {
+        foreach (['MonevSlot', 'AcaraSkema', 'AcaraPeriode'] as $table) {
+            DB::table($table)->delete();
+        }
+    } finally {
+        if ($driver === 'mysql') {
+            DB::statement('SET FOREIGN_KEY_CHECKS = 1');
+        } else {
+            DB::statement('PRAGMA foreign_keys = ON');
+        }
+    }
+}
+
     private function legacyFixture(bool $invalid = false): string
     {
         $filename = tempnam(sys_get_temp_dir(), 'p3m-test-');
@@ -274,6 +298,7 @@ class MigrationFoundationTest extends TestCase
         $file = $this->legacyFixture();
         $before = hash_file('sha256', $file);
         try {
+            $this->clearLegacyImportTargets();
             $report = app(LegacyImport::class)->run($file);
             $this->assertCount(31, $report);
             $this->assertSame(1, $report['RisetEntry']['count']);
@@ -303,6 +328,7 @@ class MigrationFoundationTest extends TestCase
     public function test_failed_import_rolls_back_all_tables(): void
     {
         $file = $this->legacyFixture(true);
+        $this->clearLegacyImportTargets();
         try {
             app(LegacyImport::class)->run($file);
             $this->fail('Invalid rows should fail.');

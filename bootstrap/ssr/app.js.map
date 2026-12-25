@@ -1,1 +1,0 @@
-{"version":3,"file":"app.js","names":[],"sources":["../../resources/js/app.tsx"],"sourcesContent":["import '../css/app.css';\nimport { createInertiaApp } from '@inertiajs/react';\n\ncreateInertiaApp({\n    title: (title) => title ? title + '. P3M PNM' : 'P3M Politeknik Negeri Madiun',\n    progress: { color: '#1e63b8' },\n});\n"],"mappings":""}

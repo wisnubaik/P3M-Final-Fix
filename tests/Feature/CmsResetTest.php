@@ -23,12 +23,18 @@ class CmsResetTest extends TestCase
     }
 
     private function login(string $role = 'SUPERADMIN'): Admin
-    {
-        $admin = Admin::factory()->create(['role' => $role]);
-        $this->actingAs($admin)->withSession(['admin_version' => $admin->sessionVersion, 'admin_expires_at' => time() + 43200]);
+{
+    $this->flushSession();
 
-        return $admin;
-    }
+    $admin = Admin::factory()->create(['role' => $role]);
+
+    $this->actingAs($admin)->withSession([
+        'admin_version' => $admin->sessionVersion,
+        'admin_expires_at' => time() + 43200,
+    ]);
+
+    return $admin;
+}
 
     private function page(string $path): object
     {
@@ -51,13 +57,21 @@ class CmsResetTest extends TestCase
     }
 
     private function initialContent(): void
-    {
-        foreach (CmsReset::defaults()['tables'] as $table => $rows) {
-            foreach (array_chunk($rows, 50) as $chunk) {
-                DB::table($table)->insert($chunk);
-            }
+{
+    $tables = CmsReset::defaults()['tables'];
+
+    // Bersihkan data bawaan migrasi, mulai dari tabel anak.
+    foreach (array_reverse(array_keys($tables)) as $table) {
+        DB::table($table)->delete();
+    }
+
+    // Masukkan kembali seluruh data default secara berurutan.
+    foreach ($tables as $table => $rows) {
+        foreach (array_chunk($rows, 50) as $chunk) {
+            DB::table($table)->insert($chunk);
         }
     }
+}
 
     public function test_schedule_defaults_keep_uniform_columns_and_combined_semhas_sessions(): void
     {

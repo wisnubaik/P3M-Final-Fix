@@ -23,10 +23,16 @@ class PageLifecycleTest extends TestCase
     }
 
     private function login(string $role = 'SUPERADMIN'): void
-    {
-        $admin = Admin::factory()->create(['role' => $role]);
-        $this->actingAs($admin)->withSession(['admin_version' => $admin->sessionVersion, 'admin_expires_at' => time() + 43200]);
-    }
+{
+    $this->flushSession();
+
+    $admin = Admin::factory()->create(['role' => $role]);
+
+    $this->actingAs($admin)->withSession([
+        'admin_version' => $admin->sessionVersion,
+        'admin_expires_at' => time() + 43200,
+    ]);
+}
 
     private function page(string $template = 'information', string $path = '/halaman-uji'): array
     {

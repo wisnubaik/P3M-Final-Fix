@@ -103,6 +103,7 @@ Route::middleware(['auth', 'admin.session', GuardCmsGeneration::class])->prefix(
     Route::post('/excel/{resource}/commit', [ExcelImportController::class, 'commit'])->middleware('throttle:30,1');
     Route::get('/profile-tables', [ProfileTableController::class, 'index']);
     Route::put('/profile-tables/{id}', [ProfileTableController::class, 'update']);
+    Route::put('/profile-roadmap', [ProfileTableController::class, 'updateRoadmap']);
     Route::get('/{resource}', [CmsController::class, 'index'])->whereIn('resource', array_keys(CmsContent::TABLES));
     Route::post('/{resource}', [CmsController::class, 'store'])->whereIn('resource', array_diff(array_keys(CmsContent::TABLES), ['hero', 'settings']));
     Route::put('/{resource}', [CmsController::class, 'update'])->whereIn('resource', ['hero', 'settings']);

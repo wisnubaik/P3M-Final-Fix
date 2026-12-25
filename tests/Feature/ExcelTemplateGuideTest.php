@@ -41,7 +41,7 @@ class ExcelTemplateGuideTest extends TestCase
 
     public function test_every_bulk_template_has_guidance_examples_prompts_and_validation_for_every_column(): void
     {
-        foreach (array_diff(array_keys(CmsContent::TABLES), ['hero', 'settings', 'acara-periode']) as $resource) {
+            foreach (array_diff(array_keys(CmsContent::TABLES), ['hero', 'settings', 'acara-periode', 'asesmen']) as $resource) {
             $config = $resource === 'monev-slot' ? ['scope' => ['acara' => 'monev', 'periodeId' => 'periode-fixture', 'skemaId' => 'skema-fixture']] : [];
             $definition = CmsExcel::definition($this->admin, $resource, $config);
             $file = ExcelWorkbook::template(CmsExcel::signature($definition), $definition['columns'], $resource);

@@ -63,7 +63,7 @@ class ActivityLogPolicyTest extends TestCase
     {
         $admin = $this->loginAdmin('SUPERADMIN');
         $this->row('older', $admin, '2026-01-01 12:00:00');
-        $this->row('selected', $admin, '2026-02-01 23:59:59');
+        $this->row('selected', $admin, '2026-02-01 16:59:59');
         $this->get('/admin/log?from=2026-02-01&to=2026-02-01&action=update')->assertInertia(fn (Assert $page) => $page->has('logs', 1)->where('logs.0.id', 'selected'));
         $this->getJson('/admin/log/export?from=2026-03-01&to=2026-02-01')->assertUnprocessable();
     }

@@ -22,7 +22,7 @@ class GuardCmsGeneration
         return DB::transaction(function () use ($request, $next) {
             $state = DB::table('cms_reset_state')->where('id', 'content')->lockForUpdate()->first();
             $generation = $request->header('X-CMS-Generation', '0');
-            abort_unless(ctype_digit((string) $generation) && (int) $generation === (int) $state->generation, 409, 'Konten situs baru saja direset atau dipulihkan. Muat ulang halaman sebelum mengubah data.');
+            abort_unless($state && ctype_digit((string) $generation) && (int) $generation === (int) $state->generation, 409, 'Konten situs baru saja direset atau dipulihkan. Muat ulang halaman sebelum mengubah data.');
 
             $response = $next($request);
             if ($response->getStatusCode() >= 400) {

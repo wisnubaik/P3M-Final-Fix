@@ -225,7 +225,7 @@ return new class extends Migration
             $table->text('leader');
             $table->text('member1')->nullable();
             $table->text('member2')->nullable();
-            $table->integer('funding')->default(0);
+            $table->unsignedBigInteger('funding')->default(0);
             $table->integer('order')->default(0);
             $table->dateTime('createdAt', 3);
             $table->dateTime('updatedAt', 3);

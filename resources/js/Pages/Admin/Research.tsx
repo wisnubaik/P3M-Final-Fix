@@ -41,7 +41,7 @@ function Editor({ entry, category, close }: { entry: ResearchEntry | null; categ
                 {form.errors.title && <span className="cms-error">{form.errors.title}</span>}
             </label>
             {([['funding', 'Pendanaan (rupiah)'], ['order', 'Urutan dalam tahun']] as const).map(([key, label]) => <label key={key}>
-                {label}<CmsInput className="cms-input" type="number" min={key === 'order' ? 1 : 0} max={key === 'order' ? 2147483648 : 2147483647} step={1} required value={key === 'order' ? displayOrder(form.data[key]) : form.data[key]} onChange={e => form.setData(key, key === 'order' ? storedOrder(e.target.value) : numericInput(e.target.value))} />
+                {label}<CmsInput className="cms-input" type="number" min={key === 'order' ? 1 : 0} max={key === 'order' ? 2147483648 : 9007199254740991} step={1} required value={key === 'order' ? displayOrder(form.data[key]) : form.data[key]} onChange={e => form.setData(key, key === 'order' ? storedOrder(e.target.value) : numericInput(e.target.value))} />
                 {form.errors[key] && <span className="cms-error">{form.errors[key]}</span>}
             </label>)}
             <label className="md:col-span-2 flex items-center gap-3"><CmsInput type="checkbox" checked={form.data.published} onChange={e => form.setData('published', e.target.checked)} />Publikasikan di situs</label>

@@ -1,13 +1,13 @@
 {
   "fields": {
-    "f_926563f356c80e": {
-      "key": "f_926563f356c80e",
-      "group": "Organisasi dan tata kerja",
-      "label": "Label hubungan koordinasi",
-      "type": "text",
-      "default": "Koordinasi",
-      "source": "Pages/Public/ProfileDocument.tsx"
-    },
+    "f_891a4b1a3d6b16": {
+    "key": "f_891a4b1a3d6b16",
+    "group": "Teks halaman",
+    "label": "Pengantar: Dokumen yang dihimpun P3M sebagai bukti pendukung asesmen lapangan akreditasi program stud",
+    "type": "text",
+    "default": "Dokumen yang dihimpun P3M sebagai bukti pendukung asesmen lapangan akreditasi program studi.",
+    "source": "Pages/Public/asesmen.tsx"
+},
     "f_e0b74e4ed3c050": {
       "key": "f_e0b74e4ed3c050",
       "group": "Teks halaman",
@@ -16,29 +16,13 @@
       "default": "Berkas pendukung asesmen lapangan.",
       "source": "Pages/Public/asesmen.tsx"
     },
-    "f_891a4b1a3d6b16": {
-      "key": "f_891a4b1a3d6b16",
-      "group": "Teks halaman",
-      "label": "Pengantar: Dokumen yang dihimpun P3M sebagai bukti pendukung asesmen lapangan akreditasi program stud",
+    "f_926563f356c80e": {
+      "key": "f_926563f356c80e",
+      "group": "Organisasi dan tata kerja",
+      "label": "Label hubungan koordinasi",
       "type": "text",
-      "default": "Dokumen yang dihimpun P3M sebagai bukti pendukung asesmen lapangan akreditasi program studi.",
-      "source": "Pages/Public/asesmen.tsx"
-    },
-    "f_ea8fdcd0e0e67f": {
-      "key": "f_ea8fdcd0e0e67f",
-      "group": "Teks halaman",
-      "label": "Asesmen Lapangan",
-      "type": "text",
-      "default": "Asesmen Lapangan",
-      "source": "Pages/Public/asesmen.tsx"
-    },
-    "f_2c119f17fdb0cf": {
-      "key": "f_2c119f17fdb0cf",
-      "group": "Teks halaman",
-      "label": "Berkas di halaman ini dikumpulkan untuk kebutuhan asesmen lapangan akreditasi program studi. Is",
-      "type": "text",
-      "default": "Berkas di halaman ini dikumpulkan untuk kebutuhan asesmen lapangan akreditasi program studi. Isinya mencakup laporan penilaian review proposal, laporan penggunaan dana penelitian dan pengabdian, serta laporan pelaksanaan seminar hasil pada periode yang dinilai.",
-      "source": "Pages/Public/asesmen.tsx"
+      "default": "Koordinasi",
+      "source": "Pages/Public/ProfileDocument.tsx"
     },
     "f_68950654663b49": {
       "key": "f_68950654663b49",
@@ -5216,10 +5200,6 @@
       "fields": [
         "f_e0b74e4ed3c050",
         "f_891a4b1a3d6b16",
-        "f_ea8fdcd0e0e67f",
-        "f_2c119f17fdb0cf",
-        "f_68950654663b49",
-        "f_3b447fba20c28c",
         "f_5e67d8e2446139",
         "x_3bd21c85c40929",
         "x_7218914463ff68",
@@ -5231,7 +5211,6 @@
       ],
       "collections": [],
       "editors": [
-        "asesmen",
         "dokumen-layanan"
       ],
       "editorSections": [
@@ -5244,19 +5223,6 @@
           ],
           "collections": [],
           "editors": []
-        },
-        {
-          "label": "Asesmen Lapangan",
-          "fields": [
-            "f_ea8fdcd0e0e67f",
-            "f_2c119f17fdb0cf",
-            "f_68950654663b49",
-            "f_3b447fba20c28c"
-          ],
-          "collections": [],
-          "editors": [
-            "asesmen"
-          ]
         },
         {
           "label": "Dokumen Pendukung",
@@ -5295,18 +5261,6 @@
         },
         "f_891a4b1a3d6b16": {
           "label": "Pengantar banner"
-        },
-        "f_ea8fdcd0e0e67f": {
-          "label": "Judul bagian"
-        },
-        "f_2c119f17fdb0cf": {
-          "label": "Keterangan bagian"
-        },
-        "f_68950654663b49": {
-          "label": "Program studi"
-        },
-        "f_3b447fba20c28c": {
-          "label": "Tanggal asesmen"
         },
         "f_5e67d8e2446139": {
           "label": "Judul bagian"

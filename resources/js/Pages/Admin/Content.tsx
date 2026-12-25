@@ -3,7 +3,6 @@ import { EDITOR_LABELS } from '@/components/admin/managed-site';
 import AdminLayout from "@/Layouts/AdminLayout";
 import Page0 from "./Editors/acara-periode/page";
 import Page1 from "./Editors/arsip/page";
-import Page2 from "./Editors/asesmen/page";
 import Page3 from "./Editors/beranda/page";
 import Page4 from "./Editors/dokumen-informasi/page";
 import Page5 from "./Editors/dokumen-layanan/page";
@@ -29,7 +28,6 @@ export const editorPages = {
 "akun":Account,"kelola-akun":Accounts,
 "acara-periode":Page0,
 "arsip":Page1,
-"asesmen":Page2,
 "beranda":Page3,
 "dokumen-informasi":Page4,
 "dokumen-layanan":Page5,

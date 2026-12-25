@@ -4,13 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Support\AdminSessions;
 use App\Support\Audit;
-use App\Support\ManagedContent;
 use App\Support\PublishedAssets;
 use App\Support\StaticSvg;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -72,21 +72,25 @@ class UploadController extends Controller
         $name = $id.'.'.$ext;
         $visibility = $request->input('visibility', 'private');
         $originalName = $this->originalName($file);
+        $size = filesize($path);
+        abort_if($size === false, 422, 'Ukuran berkas tidak dapat dibaca.');
         $directory = storage_path('app/private/uploads');
         if (! is_dir($directory)) {
             mkdir($directory, 0700, true);
         }
         try {
-            DB::transaction(function () use ($request, $path, $id, $name, $visibility, $directory, $originalName) {
-                DB::table('UploadAsset')->insert([
-                    'id' => $id, 'name' => $name, 'size' => strlen(file_get_contents($path)), 'sha256' => hash_file('sha256', $path),
-                    'visibility' => $visibility, 'actorId' => $request->user()->id, 'createdAt' => now(), 'originalName' => $originalName,
-                ]);
-                abort_if(DB::table('UploadAsset')->sum('size') > (int) config('uploads.quota_bytes', 2147483648), 409, 'Kuota upload habis. Buka Pustaka Berkas, pindahkan berkas yang tidak digunakan ke Sampah, lalu hapus permanen untuk mengembalikan ruang.');
-                if (! copy($path, $directory.DIRECTORY_SEPARATOR.$name)) {
-                    throw new \RuntimeException('Berkas gagal disimpan.');
-                }
-                Audit::record($request->user(), 'create', 'upload', $name);
+            Cache::lock('upload-quota', 15)->block(5, function () use ($request, $path, $id, $name, $visibility, $directory, $originalName, $size) {
+                DB::transaction(function () use ($request, $path, $id, $name, $visibility, $directory, $originalName, $size) {
+                    abort_if(DB::table('UploadAsset')->sum('size') + $size > (int) config('uploads.quota_bytes', 2147483648), 409, 'Kuota upload habis. Buka Pustaka Berkas, pindahkan berkas yang tidak digunakan ke Sampah, lalu hapus permanen untuk mengembalikan ruang.');
+                    DB::table('UploadAsset')->insert([
+                        'id' => $id, 'name' => $name, 'size' => $size, 'sha256' => hash_file('sha256', $path),
+                        'visibility' => $visibility, 'actorId' => $request->user()->id, 'createdAt' => now(), 'originalName' => $originalName,
+                    ]);
+                    if (! copy($path, $directory.DIRECTORY_SEPARATOR.$name)) {
+                        throw new \RuntimeException('Berkas gagal disimpan.');
+                    }
+                    Audit::record($request->user(), 'create', 'upload', $name);
+                });
             });
         } catch (\Throwable $error) {
             if (is_file($directory.DIRECTORY_SEPARATOR.$name)) {
@@ -129,29 +133,7 @@ class UploadController extends Controller
 
     private function published(string $url): bool
     {
-        if (DB::table('SiteSettings')->where('id', 'settings')->where('logoUrl', $url)->exists()) {
-            return true;
-        }
-        foreach ([
-            'DocumentItem' => ['href'], 'Announcement' => ['href'], 'RisetGrup' => ['roadmapHref', 'logoUrl'],
-            'Staff' => ['photoUrl'], 'Kegiatan' => ['foto'], 'QuickAccessLink' => ['href'],
-            'HubCard' => ['href'], 'TautanPengusulan' => ['href'],
-        ] as $table => $fields) {
-            $contextFields = match ($table) {
-                'DocumentItem' => ['section', 'periodeId', 'skemaId'],
-                'HubCard' => ['hub'],
-                default => [],
-            };
-            foreach (DB::table($table)->whereNull('deletedAt')->where('published', true)->get([...$fields, ...$contextFields]) as $row) {
-                foreach ($fields as $field) {
-                    if (in_array($url, array_map('trim', explode("\n", $row->$field ?? '')), true) && PublishedAssets::contextVisible($table, $row)) {
-                        return true;
-                    }
-                }
-            }
-        }
-
-        return ManagedContent::referencesPublishedAsset($url);
+        return PublishedAssets::contains($url);
     }
 
     private function validOffice(string $path, string $ext): bool

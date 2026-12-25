@@ -53,11 +53,11 @@ class ProfileCmsTest extends TestCase
         $this->get('/admin/halaman/'.$page->id)->assertInertia(fn (Assert $view) => $view
             ->where('fields', function ($fields) {
                 $keys = collect($fields)->pluck('key')->all();
-                $this->assertLessThan(array_search('f_f19ddc3d54f8ba', $keys), array_search('x_db6c74673bb95a', $keys));
-                $this->assertLessThan(array_search('f_0a1b8385c95336', $keys), array_search('x_859406aed8e33b', $keys));
-                $this->assertLessThan(array_search('f_5b0aced5b097d8', $keys), array_search('x_e71537b1193c7f', $keys));
+                $this->assertLessThan(array_search('x_db6c74673bb95a', $keys), array_search('f_f19ddc3d54f8ba', $keys));
+                $this->assertLessThan(array_search('x_859406aed8e33b', $keys), array_search('f_0a1b8385c95336', $keys));
+                $this->assertLessThan(array_search('x_e71537b1193c7f', $keys), array_search('f_5b0aced5b097d8', $keys));
                 $rows = collect($fields)->keyBy('key');
-                $this->assertSame('Nama pada menu bagian di bawah banner', $rows['x_d44c9cfc7f8ba6']['label']);
+                $this->assertSame('Nama pada daftar isi', $rows['x_d44c9cfc7f8ba6']['label']);
 
                 return true;
             }));

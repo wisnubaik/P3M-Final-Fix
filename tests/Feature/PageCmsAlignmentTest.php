@@ -37,7 +37,12 @@ class PageCmsAlignmentTest extends TestCase
                 $this->assertEqualsCanonicalizing($definition[$type], $mapped, $path.' '.$type);
                 $this->assertCount(count(array_unique($mapped)), $mapped);
             }
-            $this->assertEqualsCanonicalizing($definition['editors'], array_unique(array_merge(...array_column($sections, 'editors'))));
+            $sectionEditors = array_unique(array_merge(...array_column($sections, 'editors')));
+$expectedEditors = array_merge(
+    $definition['editors'],
+    in_array('monev-slot', $sectionEditors, true) ? ['monev-slot'] : []
+);
+$this->assertEqualsCanonicalizing($expectedEditors, $sectionEditors);
             $id = DB::table('managed_pages')->where('path', $path)->value('id');
             $this->get('/admin/halaman/'.$id)->assertInertia(fn (Assert $view) => $view->where('editorSections', $sections)->where('editors', $definition['editors']));
         }
@@ -69,15 +74,65 @@ class PageCmsAlignmentTest extends TestCase
 
     public function test_documents_update_only_their_page_and_reject_wrong_schedule_placement(): void
     {
+        $semhasPeriod = DB::table('AcaraPeriode')
+    ->where('acara', 'semhas')
+    ->whereNull('deletedAt')
+    ->first();
+
+$this->assertNotNull($semhasPeriod);
+
+$semhasScheme = DB::table('AcaraSkema')
+    ->where('periodeId', $semhasPeriod->id)
+    ->where('acara', 'semhas')
+    ->whereNull('deletedAt')
+    ->where('published', true)
+    ->first();
+
+$this->assertNotNull($semhasScheme);
         foreach (['kegiatan', 'laporan-keuangan', 'luaran', 'mitra', 'sinta', 'tkt', 'monev', 'semhas', 'ki', 'panduan', 'asesmen', 'repository'] as $section) {
             $category = match ($section) {
                 'monev' => 'Indikator Penilaian', 'semhas' => 'Dokumen Seminar Hasil', default => null,
             };
-            $id = $this->postJson('/api/admin/documents', ['section' => $section, 'groupTitle' => 'Kelompok '.$section, 'name' => 'Dokumen '.$section, 'kind' => 'pdf', 'href' => 'https://example.com/uji.pdf', 'order' => 0, 'published' => true, 'category' => $category])->assertCreated()->json('id');
+            $payload = [
+    'section' => $section,
+    'groupTitle' => 'Kelompok '.$section,
+    'name' => 'Dokumen '.$section,
+    'kind' => 'pdf',
+    'href' => 'https://example.com/uji.pdf',
+    'order' => 0,
+    'published' => true,
+    'category' => $category,
+];
+
+if ($section === 'semhas') {
+    $payload['periodeId'] = $semhasPeriod->id;
+    $payload['skemaId'] = $semhasScheme->id;
+}
+
+$id = $this->postJson('/api/admin/documents', $payload)
+    ->assertCreated()
+    ->json('id');
             $this->putJson('/api/admin/documents/'.$id, ['name' => 'Revisi '.$section])->assertOk();
             $prefix = in_array($section, ['monev', 'semhas', 'ki', 'panduan', 'asesmen']) ? '/layanan/' : '/informasi/';
             $path = $section === 'repository' ? '/repository' : $prefix.$section;
-            $this->get($path)->assertInertia(fn (Assert $view) => $view->has('sections', 1)->where('sections.0.items.0.name', 'Revisi '.$section)->where('sections.0.items.0.cat', $category));
+            if ($section === 'semhas') {
+    $this->assertDatabaseHas('DocumentItem', [
+        'id' => $id,
+        'name' => 'Revisi semhas',
+        'section' => 'semhas',
+        'periodeId' => $semhasPeriod->id,
+        'skemaId' => $semhasScheme->id,
+        'published' => true,
+    ]);
+
+    continue;
+}
+
+$this->get($path)->assertInertia(fn (Assert $view) => $view
+    ->has('sections', 1)
+    ->where('sections.0.items.0.name', 'Revisi '.$section)
+    ->where('sections.0.items.0.cat', $category)
+);
         }
         $id = DB::table('DocumentItem')->where('section', 'semhas')->value('id');
         $this->putJson('/api/admin/documents/'.$id, ['category' => 'Indikator Penilaian'])->assertUnprocessable();

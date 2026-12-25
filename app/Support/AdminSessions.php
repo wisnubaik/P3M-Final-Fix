@@ -117,10 +117,14 @@ class AdminSessions
     public static function status(Request $request): array
     {
         $row = DB::table('admin_login_sessions')->where('id', $request->session()->get('admin_session_id'))->first();
+        $user = $request->user();
+        if (! $user || ! $row) {
+            return [];
+        }
 
         return [
-            'adminId' => $request->user()->id,
-            'role' => $request->user()->role, 'setup' => $request->user()->mustChangePassword,
+            'adminId' => $user->id,
+            'role' => $user->role, 'setup' => $user->mustChangePassword,
             'secondsRemaining' => max(0, min($row->expires_at, $row->last_active_at + self::IDLE_SECONDS) - now()->timestamp),
             'absoluteSecondsRemaining' => max(0, $row->expires_at - now()->timestamp),
             'generation' => (string) (DB::table('cms_reset_state')->where('id', 'content')->value('generation') ?? 0),
